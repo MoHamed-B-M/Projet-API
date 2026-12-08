@@ -90,8 +90,8 @@ SQLite is the default database, so no separate database server is required.
 ### Install and run
 
 ```bash
-git clone <repository-url> ecommerce
-cd ecommerce
+git clone https://github.com/MoHamed-B-M/Projet-API.git
+cd Projet-API
 
 composer run setup   # install deps, create .env, migrate & seed, build assets
 composer run dev     # start API, queue listener, and Vite together
