@@ -49,6 +49,25 @@ Then open **http://127.0.0.1:3000**.
 
 Vite proxies every `/api` request to the Laravel server, so the front end talks to the API without CORS setup. The default Laravel Vite plugin is disabled inside this command because the storefront has its own Vite instance.
 
+### Fixing "Found another Vite dev process"
+
+Vite 8 keeps a lock per project and refuses to start a second dev server. That error means a previous `composer run dev` is still alive — usually in another terminal, or left behind after a window/editor was closed. Stop the old processes and free the ports:
+
+```powershell
+# Windows (PowerShell)
+Get-NetTCPConnection -LocalPort 3000,8001 -State Listen |
+  ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+Remove-Item frontend\node_modules\.vite\lock\*.json -Force -ErrorAction SilentlyContinue
+```
+
+```bash
+# macOS / Linux
+lsof -ti tcp:3000 -ti tcp:8001 | xargs -r kill
+rm -f frontend/node_modules/.vite/lock/*.json
+```
+
+`--bypass-lock` only silences the check. With `strictPort` enabled, Vite still cannot bind `:3000` while the old server is running.
+
 ## Demo accounts
 
 Seeded by `DatabaseSeeder`. Every account uses the password **`password`**.
